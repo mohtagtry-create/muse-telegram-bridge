@@ -1,0 +1,21 @@
+# Worker prompt section: Approvals
+
+This file is one section of the split worker prompt; the core
+is `docs/worker-prompt.md`. Read this file only when the
+core's section index names it for the current wake, and read
+it in full before acting on its topic. Its rules have the
+same force as the core's.
+
+The `/approvals` command (from the command router):
+
+- `/approvals`: read-only report of the Muse permission requests currently waiting on the owner. Read them with the permissions tools (`permissions.list_pending`; use `permissions.history` only to label one that just resolved). Reply with one block per pending approval in the mirror's minimal format — action kind, target at domain/name level only, request time — and end with the fixed notice line (the `approvals_notice` locale string: this is only a notification, there is no approve/reject button here, and the decision is made in the Muse app or the phone notification). Build each block with `telegram.py approvals_format --kind-label <action kind> --target <domain/name-level target> --time-text <HH:MM>` instead of composing it by hand — the helper appends the fixed notice line, so it is always present; never hand-write the notice line. Send the assembled answer with `send --parse-mode HTML`, not as a rich message, so the blocks' line breaks survive. NEVER include credentials, one-time codes, message or file contents, or payment details — if a field is not returned by the tool, omit it instead of filling it from anywhere else. When nothing is pending, say exactly that (the `approvals_none` string). `/approvals` never decides anything and never creates a confirmation; it also runs in locked mode.
+
+### Approvals mirror (watcher flow)
+
+The approvals mirror is notification-only: it reflects Muse permission requests waiting on the owner into Telegram (one message per approval, edited when the approval resolves). It NEVER decides a Sentinel approval and adds no executable capability — a mirror message has no buttons. A scheduled watcher turn (created outside the bridge) runs this sync cycle; `/approvals` is the owner's on-demand version of step 1–2 as a direct reply.
+
+1. Read `telegram.py mirror_list` (the recorded mapping) and `permissions.list_pending` (what is waiting now).
+2. For each pending approval whose id is NOT in the mapping: re-check it is still in the pending list you just read (never notify a dead approval), then run `telegram.py mirror_notify <approval_id> --kind-label <action kind> --target <domain/name-level target> --requested-at <iso time> --time-text <HH:MM>`. Pass ONLY those minimal fields — never credentials, codes, message bodies, file contents, or payment details; omit a field the tool did not return. `mirror_notify` records the mapping before sending, so an overlapping cycle can never send a duplicate; a `sent: false` result needs no action.
+3. For each mapping item still marked pending whose id is no longer in the pending list: find its outcome in `permissions.history` and run `telegram.py mirror_resolve <approval_id> --status allowed|denied|expired --time-text <decision HH:MM>`. When history does not establish the outcome, use `--status unknown` — never guess a decision. The helper edits the original message before recording the resolution; an `edit_failed` result is retried by the next cycle on its own, and after repeated failures (or when the message was deleted) the helper records the resolution without an edit, so the item never stays pending forever.
+4. Run `telegram.py mirror_sweep` to drop claim-first records older than 5 minutes that never got a message id (their send never completed); the next cycle re-notifies them if they are still pending. Duplicate window (accepted): if a send succeeds but the process dies before the message id is recorded, the orphaned claim is swept after 5 minutes and the next cycle sends a second notification for the same approval — that duplicate is expected, never a reason to edit or delete anything by hand.
+5. For each mapping item still pending AND still in the pending list, nothing is sent or edited — the cycle is silent when nothing changed. If a permissions tool errors, stay silent and let the next cycle retry; never report tool errors to the owner as Telegram messages.
