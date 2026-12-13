@@ -1,0 +1,19 @@
+# Runtime state (never commit these)
+runtime/
+backups/
+whisper-venv/
+models/
+__pycache__/
+*.pyc
+*.log
+*.pid
+*.lock
+handled.txt
+inbox.jsonl
+state.json
+poller-state.json
+downloads/
+transcripts/
+.env
+*.sock
+final-send.json
