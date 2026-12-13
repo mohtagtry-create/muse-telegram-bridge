@@ -1,0 +1,1 @@
+{"repo": "muse-telegram-bridge", "watch_secs": "4", "tick": 5.0, "gap": [6.0, 10.0], "injected": 25, "woken": 25, "mean": 0.178, "p50": 0.11, "p95": 0.7, "p99": 0.935, "max": 0.935}

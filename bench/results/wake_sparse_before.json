@@ -1,0 +1,1 @@
+{"repo": "baseline_tree", "watch_secs": "0", "tick": 5.0, "gap": [6.0, 10.0], "injected": 25, "woken": 25, "mean": 2.367, "p50": 2.348, "p95": 4.763, "p99": 4.859, "max": 4.859}
