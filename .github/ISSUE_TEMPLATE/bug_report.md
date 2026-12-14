@@ -17,4 +17,6 @@ labels: bug
 - Muse setup (how the hook and worker are created):
 - Optional settings in use (`BRIDGE_*` variables):
 
+**Doctor output** (`python3 bin/telegram.py doctor`; it contains no token, chat id or messages)
+
 **Logs** (`runtime/poller.log`, `hook.log` — redacted)
