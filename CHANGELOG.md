@@ -5,6 +5,17 @@ The project follows a simple version scheme while it is young:
 `0.x` betas until the install experience has been exercised by
 more users.
 
+## [0.4.3] - 2026-12-14
+
+### Fixed
+- Version metadata, CI on tags, hook-failure cause documented.
+- End-to-end live benchmark (document/voice) published.
+
+## [0.4.2] - 2026-12-14
+
+### Added
+- Live verification results (hook watch, inbox load).
+
 ## [0.4.1] - 2026-12-14
 
 ### Fixed
