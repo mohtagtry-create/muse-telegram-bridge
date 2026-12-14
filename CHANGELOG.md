@@ -22,7 +22,7 @@ more users.
 - `tests/run_tests.py --shard I/N` runs a deterministic slice made of
   whole test classes; CI runs three slices in parallel (about a minute
   each instead of ~2.5 minutes serial).
-- **Exactly-once final send.** Finalizing a turn's draft
+- **Duplicate-suppressed final delivery.** Finalizing a turn's draft
   (`send_rich --draft-id`, `reply`) now takes a claim in
   `runtime/final-send.json` under a flock, so a second worker for
   the same turn (a late redelivery, a replaced server) cannot send a

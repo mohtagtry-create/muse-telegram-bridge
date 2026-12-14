@@ -1,6 +1,6 @@
 # Muse–Telegram Bridge — fastest measured delivery to Telegram
 
-**Measured, not promised:** first signal (👀 + live thinking draft) median **0.77s** on the maintainer's live install (n=13, p95 0.90s); wake latency mean **2.37s → 0.18s** (p95 4.76s → 0.70s, simulated 5s hook scheduler); **931 tests**; exactly-once final send; crash recovery **600/1800s → ~30s**. Arabic, English and Persian complete (74/74 each).
+**Measured, not promised:** first signal (👀 + live thinking draft) median **0.77s** on the maintainer's live install (n=13, p95 0.90s); wake latency mean **2.37s → 0.18s** (p95 4.76s → 0.70s, simulated 5s hook scheduler); **931 tests**; duplicate-suppressed final delivery; crash recovery **600/1800s by default, ~30s with opt-in tuning**. Arabic, English and Persian complete (74/74 each).
 
 Connect your **Meta Muse** assistant to Telegram through your own bot, so you can chat with Muse from Telegram — with your full memory, files, goals, and tools — not just a bare LLM.
 
@@ -168,7 +168,7 @@ It backs up the whole `runtime/` directory (config, settings — including your 
 
 ## Language
 
-Every fixed string the bot itself sends — the thinking-draft status lines, the stop notice, the command-menu descriptions, the inline-menu button labels, the stuck-message hint, and the `/language` / `/version` replies — lives in a locale file, `locales/<code>.json`. The project ships complete Persian (`fa`, the default; the project is Persian-first) and English (`en`) locales.
+Every fixed string the bot itself sends — the thinking-draft status lines, the stop notice, the command-menu descriptions, the inline-menu button labels, the stuck-message hint, and the `/language` / `/version` replies — lives in a locale file, `locales/<code>.json`. The project ships complete Arabic (`ar`), English (`en`) and Persian (`fa`, the default) locales — 74/74 strings each. Note: interface language is not voice language; Piper TTS voice replies currently ship Persian and English voices only (`--lang fa|en`), no Arabic voice yet.
 
 - **At install time**, `setup.sh` asks which language the bot should speak and writes it as `"language"` in `runtime/config.json` (set `BRIDGE_LANGUAGE` to skip the prompt). When you install through Muse, just tell Muse the language — it passes it the same way.
 - **After install**, send `/language` to see the current language and the available ones, or `/language en` to switch. The choice is stored in `runtime/settings.json`, takes effect immediately (the very next thinking draft, notice and menu), and is never blocked by locked mode.
@@ -267,8 +267,13 @@ numbers, the trade-offs and how to roll each one back.
 | Send replies over warm connections, one round trip | `BRIDGE_HTTP_KEEPALIVE=1` and `BRIDGE_RELAY=1` (run `python3 bin/telegram.py net_probe` first) |
 | Re-wake a message in ~30-90 s after a server replacement (default 10-30 min) | `BRIDGE_ACK_KEEPER=1`, `BRIDGE_ACK_TTL_SECS=30`, `BRIDGE_RETRY_AFTER=30`, `BRIDGE_MAX_RETRY_ATTEMPTS=8` |
 
-A turn's final message is sent exactly once even if two workers reach
-it (see the changelog). The hook tick, Muse's agent start-up and the
+A turn's final message is duplicate-suppressed even if two workers reach
+it: a claim ledger ensures only one worker sends, and a second waits and
+takes over only if the first fails. One narrow window cannot be closed:
+if the process dies after Telegram accepts a send but before the sent
+record lands, a duplicate is possible (the Bot API has no idempotency
+key), and the ledger fails open — preferring a possible duplicate over a
+lost reply. The hook tick, Muse's agent start-up and the
 model are outside this repository, so replies cannot be literally
 instant.
 
@@ -293,7 +298,7 @@ docs/worker-prompt.md      Instruction template for the Muse worker agent (core)
 docs/worker-sections/      On-demand worker prompt sections, read via the core's index
 docs/connector-setup.md    How the custom.telegram connection is registered
 config.example.json        Example config.json (chat_id, language)
-locales/                   Fixed bot strings per language (fa.json, en.json, ...)
+locales/                   Fixed bot strings per language (ar.json, en.json, fa.json)
 VERSION                    The bridge version (reported by /version and update.sh)
 setup.sh                   Creates runtime dir and starts the poller
 update.sh                  One-command update: backup, fast-forward, test, restart
