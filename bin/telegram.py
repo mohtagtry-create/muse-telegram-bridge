@@ -80,6 +80,7 @@ Usage:
   telegram.py ack <chat_id:message_id|chat_id:cb:callback_id>
   telegram.py set_commands
   telegram.py bridge_status [--runtime-dir DIR]
+  telegram.py doctor [--online] [--json]
   telegram.py setwebhook <url> [--secret TOKEN]
   telegram.py deletewebhook [--drop-pending]
   telegram.py getwebhookinfo
@@ -4846,6 +4847,13 @@ def main(argv=None):
     p_reply.add_argument("--strip-urls", action="store_true",
                          help="Remove bare URLs from the html")
 
+    p_doctor = sub.add_parser(
+        "doctor",
+        help="Diagnose why the bridge is not answering (offline; "
+             "--online adds two read-only Bot API calls)")
+    p_doctor.add_argument("--online", action="store_true")
+    p_doctor.add_argument("--json", action="store_true")
+
     p_probe = sub.add_parser(
         "net_probe",
         help="Measure fresh vs pooled getMe latency (decides whether to "
@@ -5287,6 +5295,10 @@ def main(argv=None):
                                  or outcome.get("notice_sent")
                                  or outcome.get("duplicate")),
                       "result": outcome}
+        elif args.command == "doctor":
+            import doctor
+            return doctor.cli(online=args.online, as_json=args.json,
+                              telegram_module=sys.modules[__name__])
         elif args.command == "net_probe":
             result = {"ok": True,
                       "result": net_probe(max(1, min(args.count, 20)))}
