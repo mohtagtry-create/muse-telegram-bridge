@@ -84,6 +84,6 @@
   ],
   "version_text": "🤖 Current bridge version: {version}",
   "fast_on": "⚡ Fast lane is ON — simple messages get an instant answer",
-  "fast_off": "Fast lane is OFF — every message goes to khorkak as before",
+  "fast_off": "Fast lane is OFF — every message goes to Muse as before",
   "fast_usage": "To change it: /fast (toggle) or /fast on and /fast off"
 }
