@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-14",
+  "version": "0.4.1",
+  "hook_watch_live": {
+    "runs": 8713,
+    "tick_s": 5,
+    "watch_secs": 4,
+    "duration_median_s": 4.268,
+    "duration_p95_s": 4.302,
+    "duration_max_s": 8.961,
+    "wakes": 3,
+    "failed": 2,
+    "period_utc": "2026-12-13T21:31Z to 2026-12-14T10:07Z",
+    "source": "maintainer Muse hook log, counts/durations only"
+  },
+  "inbox_scan_load": {
+    "method": "scan_inbox.py, 5 trials each, fresh temp runtime, owner messages",
+    "10": {
+      "median_ms": 65.1
+    },
+    "25": {
+      "median_ms": 66.4
+    },
+    "50": {
+      "median_ms": 68.9
+    }
+  },
+  "first_signal_live": {
+    "median_s": 0.77,
+    "p95_s": 0.9,
+    "n": 13
+  },
+  "python": {
+    "tested_locally": "3.12.3 only (only interpreter on maintainer machine)",
+    "ci_matrix": [
+      "3.10",
+      "3.11",
+      "3.12"
+    ],
+    "note": "3.10/3.11 verified by CI, not locally"
+  },
+  "tests": 931
+}
