@@ -38,9 +38,11 @@ to 4 s, still holding the hook lock, and re-scans as soon as
 * The run still exits right after a wake, so a message arriving within
   one tick after a previous wake is not helped (same as today).
 * Needs GNU `stat`; without it the window is skipped silently.
-* Not verified inside Muse: confirm that Muse accepts a hook run that
-  lasts the whole window (timeouts, overlap handling, fixed-rate vs
-  fixed-delay scheduling). Start with `3`, watch `hook.log`, then raise.
+* Verified live inside Muse (maintainer install, 2026-12-13/14):
+  8,713 hook runs at a 5 s tick with `BRIDGE_HOOK_WATCH_SECS=4`,
+  median run 4.27 s, p95 4.30 s, 3 wakes, 2 failures, no overlap
+  errors. Raw numbers: `bench/results/live-verification-2026-12-14.json`.
+  On a new install still start with `3`, watch `hook.log`, then raise.
 * Rollback: unset the variable.
 
 ## Crash recovery
