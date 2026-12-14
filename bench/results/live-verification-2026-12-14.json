@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "version": "0.4.1",
+  "version": "0.4.3",
   "hook_watch_live": {
     "runs": 8713,
     "tick_s": 5,
@@ -11,7 +11,8 @@
     "wakes": 3,
     "failed": 2,
     "period_utc": "2026-12-13T21:31Z to 2026-12-14T10:07Z",
-    "source": "maintainer Muse hook log, counts/durations only"
+    "source": "maintainer Muse hook log, counts/durations only",
+    "failed_cause": "Both failures: Muse subprocess executor draining (server replacement), rejecting new subprocess start; not bridge code. Next tick recovered."
   },
   "inbox_scan_load": {
     "method": "scan_inbox.py, 5 trials each, fresh temp runtime, owner messages",
@@ -39,5 +40,26 @@
     ],
     "note": "3.10/3.11 verified by CI, not locally"
   },
-  "tests": 931
+  "tests": 931,
+  "end_to_end_live_2026_12_14": {
+    "method": "Maintainer sent text/document/voice via Telegram; inbox received_at vs first reaction/draft and final send from runtime logs; no text/ids recorded",
+    "messages": [
+      {
+        "kind": "document",
+        "first_signal_s": 0.71,
+        "note": "photo sent as document"
+      },
+      {
+        "kind": "document",
+        "first_signal_s": 0.3
+      },
+      {
+        "kind": "voice",
+        "first_signal_s": 0.67,
+        "final_reply_s": 8.28
+      }
+    ],
+    "first_signal_median_s": 0.67,
+    "note": "Final reply includes Muse model time; first signal is bridge delivery."
+  }
 }
