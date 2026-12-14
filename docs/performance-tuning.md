@@ -2,7 +2,7 @@
 
 Everything below is **opt-in**; with no variable set the bridge behaves
 as before. The always-on changes (parallel claim signals, no-fsync
-heartbeat, one fewer Python start per hook run, exactly-once final send)
+heartbeat, one fewer Python start per hook run, duplicate-suppressed final delivery)
 need no configuration.
 
 ## Where the reply time goes
@@ -71,7 +71,7 @@ Measured with a mocked clock (`bench/bench_recovery.py`):
 | after the ack (from the last ack) | 1800 s | 75 s | 30 s (`BRIDGE_ACK_TTL_SECS=30` + keeper; it re-acks every 10 s) |
 
 The tightest column trades spurious re-wakes for speed: an agent that
-needs more than 30 s to start gets woken twice. The exactly-once claim
+needs more than 30 s to start gets woken twice. The duplicate-suppression claim
 keeps that from producing a duplicate answer (the second worker waits
 for the first and is then suppressed), it only wastes an agent run. If
 you see double wakes in `hook.log`, move back to 60-90 s.
@@ -88,7 +88,7 @@ sent. Two switches remove most of that:
 | Variable | Effect |
 |---|---|
 | `BRIDGE_HTTP_KEEPALIVE=1` | Pooled keep-alive connections to the Bot API inside long-lived processes (the poller). A send becomes 1 round trip. The poller pre-opens 2 connections the moment an owner message is claimed (in parallel with the hook tick and agent start) and keeps 2 warm for 10 minutes after the owner's last message. An idle quiet bridge makes no extra calls. |
-| `BRIDGE_RELAY=1` | The poller executes the worker's `turn_begin`, `reply`, `mark_handled` and `ack` through a private unix socket (`runtime/relay.sock`, mode 0600, same-uid only) using the very same code path, so output, exit codes, exactly-once claims and stop checks are identical. `bin/telegram.py` falls back to running locally whenever the socket is missing, rejects the request or does not answer. |
+| `BRIDGE_RELAY=1` | The poller executes the worker's `turn_begin`, `reply`, `mark_handled` and `ack` through a private unix socket (`runtime/relay.sock`, mode 0600, same-uid only) using the very same code path, so output, exit codes, duplicate-suppression claims and stop checks are identical. `bin/telegram.py` falls back to running locally whenever the socket is missing, rejects the request or does not answer. |
 
 Set BOTH in the environment of the hook (the poller inherits it, the
 worker reads it). Keep-alive alone helps only the poller's own calls;
@@ -110,7 +110,7 @@ on a dead reused connection).
 Rollback: unset the two variables (the poller removes nothing else; a
 leftover `relay.sock` is replaced at the next poller start).
 
-## Exactly-once final send
+## Duplicate-suppressed final delivery
 
 Finalizing a turn's draft (`send_rich ... --draft-id`, and `reply`) now
 takes a claim in `runtime/final-send.json` under a flock:
