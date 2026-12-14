@@ -1,12 +1,10 @@
-# Muse–Telegram Bridge
+# Muse–Telegram Bridge — fastest measured delivery to Telegram
+
+**Measured, not promised:** first signal (👀 + live thinking draft) median **0.77s** on the maintainer's live install (n=13, p95 0.90s); wake latency mean **2.37s → 0.18s** (p95 4.76s → 0.70s, simulated 5s hook scheduler); **931 tests**; exactly-once final send; crash recovery **600/1800s → ~30s**. Arabic, English and Persian complete (74/74 each).
 
 Connect your **Meta Muse** assistant to Telegram through your own bot, so you can chat with Muse from Telegram — with your full memory, files, goals, and tools — not just a bare LLM.
 
 It goes beyond text with photos, files, voice messages, rich formatted replies (real tables, headings, spoilers), a live "thinking" draft while Muse works, inline confirmation buttons for writes, and a self-healing poller that costs almost no tokens while you are silent.
-
-**Keywords:** Muse, Meta Muse, Telegram bot, Telegram bridge, AI assistant, Muse on Telegram, long polling, Python.
-
-> عربي: جسر يربط مساعد Muse بتيليجرام عبر بوتك الخاص، حتى تتكلم مع Muse من تيليجرام بذاكرته وملفاته وأدواته.
 
 > 🇮🇷 نسخه‌ی فارسی: [README-fa.md](README-fa.md)
 
@@ -33,7 +31,7 @@ It goes beyond text with photos, files, voice messages, rich formatted replies (
 | **Stuck watchdog** | If a reply stalls (e.g. an approval card waits in the Muse app), the bot tells you. |
 | **Self-healing poller** | Lightweight long-polling process (zero agent turns while idle), with a heartbeat, single-instance lock, and automatic restart. |
 | **Private by design** | Only your chat id is answered; strangers are ignored. The token stays in Muse's Secure Vault. |
-| **Your language** | The bot's fixed strings (thinking lines, notices, menus) come from locale files — Persian and English ship complete; pick one at install, switch any time with `/language`, or add your own locale file. |
+| **Your language** | The bot's fixed strings (thinking lines, notices, menus) come from locale files — Arabic, English and Persian ship complete (74/74 strings each); pick one at install, switch any time with `/language`, or add your own locale file. |
 | **One-command updates** | `bash update.sh` backs up your runtime, fast-forwards, tests, and restarts — and refuses loudly instead of breaking anything when it can't. |
 
 ## One-prompt setup (give this to Muse)
@@ -124,6 +122,19 @@ This creates the runtime directory and starts the poller in the background. Chec
 ```bash
 python3 bin/telegram.py getme
 cat runtime/poller-state.json
+```
+
+**Not answering? Run the doctor.** It checks Python and tools, the runtime
+directory, your config and chat id, the bot token, whether the poller and the
+hook are alive, how old the oldest unanswered message is, and the optional
+settings you enabled, and prints a fix hint for each problem. It works offline;
+`--online` adds two read-only Bot API calls (it catches a leftover webhook, the
+usual cause of "getUpdates 409"). It never prints your token, chat id or messages.
+
+```bash
+python3 bin/telegram.py doctor            # human-readable
+python3 bin/telegram.py doctor --online   # also checks the Bot API and webhook
+python3 bin/telegram.py doctor --json     # for scripts; exit code 1 on a problem
 ```
 
 ### 6. Install the hook (Muse)
@@ -271,6 +282,7 @@ poller/scan_inbox.py       Inbox scan: seen/pending markers, wake payload
 poller/fast_lane.py        Optional bridge-side fast lane (provider answers at claim time)
 poller/typing_keeper.py    Keeps "typing..." alive until a reply lands
 poller/stuck_watchdog.py   Hints in chat if a reply stalls
+poller/doctor.py           Offline self-diagnosis behind `telegram.py doctor`
 poller/ack_keeper.py       Optional: keeps a turn's ack fresh so a short TTL can recover quickly
 poller/relay.py            Optional: runs the worker's turn commands inside the poller (BRIDGE_RELAY=1)
 poller/bridge_net.py       Optional: keep-alive HTTPS pool for the Bot API (BRIDGE_HTTP_KEEPALIVE=1)

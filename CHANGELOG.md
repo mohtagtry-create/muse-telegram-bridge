@@ -5,9 +5,23 @@ The project follows a simple version scheme while it is young:
 `0.x` betas until the install experience has been exercised by
 more users.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-14
 
 ### Added
+- **`telegram.py doctor`** (`poller/doctor.py`): offline self-diagnosis
+  for installations that do not answer. One line per check with a level
+  (OK/WARN/FAIL/INFO) and a fix hint: Python and tools, runtime directory
+  and its permissions, config and chat id, token availability, poller
+  (running, hung, error rate), hook activity, oldest unanswered message,
+  dropped messages, scan failures, risky combinations of the optional
+  `BRIDGE_*` settings, and the relay socket. `--online` adds two
+  read-only Bot API calls (`getMe`, `getWebhookInfo`: a leftover webhook
+  makes `getUpdates` fail with 409). `--json` for scripts; exit code 1 on
+  a problem. It never prints the token, chat ids or message text, never
+  writes, and never takes a lock.
+- `tests/run_tests.py --shard I/N` runs a deterministic slice made of
+  whole test classes; CI runs three slices in parallel (about a minute
+  each instead of ~2.5 minutes serial).
 - **Exactly-once final send.** Finalizing a turn's draft
   (`send_rich --draft-id`, `reply`) now takes a claim in
   `runtime/final-send.json` under a flock, so a second worker for

@@ -21,12 +21,17 @@ There are no third-party dependencies: Python 3.10+, `bash`, `flock`.
 git clone https://github.com/mohtagtry-create/muse-telegram-bridge
 cd muse-telegram-bridge
 python3 tests/run_tests.py      # the whole suite, about 2.5 minutes
+python3 tests/run_tests.py --shard 1/3   # one third (CI runs the 3 slices in parallel)
 python3 -m unittest tests.test_fast_delivery   # one file, a few seconds
 ```
 
+When something is wrong on a real install, `python3 bin/telegram.py doctor`
+explains most causes (see the README); please paste its output (it holds no
+token, chat id or message text) in a bug report.
+
 Some tests start real subprocesses and wait on short timers (hook,
-keeper, relay). Do not run two copies of the suite at the same time on
-one machine.
+keeper, relay). Do not run two copies of the suite (or two slices) at
+the same time on one machine.
 
 ## Pull requests
 
