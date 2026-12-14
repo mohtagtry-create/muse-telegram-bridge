@@ -5,6 +5,16 @@ The project follows a simple version scheme while it is young:
 `0.x` betas until the install experience has been exercised by
 more users.
 
+## [0.4.1] - 2026-12-14
+
+### Fixed
+- Docs accuracy: duplicate-suppressed (not exactly-once) delivery,
+  default vs tuned crash recovery, interface vs voice languages.
+- CI runs three parallel test shards; Python 3.10/3.11/3.12 matrix.
+- Live verification numbers published in
+  `bench/results/live-verification-2026-12-14.json` (hook watch,
+  inbox scan load 10/25/50).
+
 ## [0.4.0] - 2026-12-14
 
 ### Added
