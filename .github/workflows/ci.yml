@@ -8,10 +8,14 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/3", "2/3", "3/3"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run the test suite
-        run: python3 tests/run_tests.py
+      - name: Run test slice ${{ matrix.shard }}
+        run: python3 tests/run_tests.py --shard ${{ matrix.shard }}
